@@ -7,18 +7,24 @@ OLLAMA_URL = "http://localhost:11434/api/generate"
 SD_URL = "http://127.0.0.1:7860/sdapi/v1/txt2img"
 
 def enhance_prompt(user_input: str) -> str:
-    # More explicit text-focused approach for SD 1.5
-    ollama_prompt = f"""Convert this event into a poster text layout: "{user_input}"
+    # Enhanced system prompt for better layout-focused generation
+    ollama_prompt = f"""
+You are a creative poster designer working with AI image generation tools like Stable Diffusion. Your task is to transform the following event description into a visual layout concept that will be used to generate a clean, readable poster.
 
-Create a description focusing on:
-- Main title text that should appear on the poster
-- Event details (date, time) as readable text
-- Simple background design
-- Clear typography layout
+Focus on:
+- A bold, clear **main title** for the event
+- Key **event details** such as date, time, and location in readable format
+- A minimal or thematic **background design**
+- **Typography layout** that enhances readability
 
-Format as: "poster with text '[TITLE]' and '[DETAILS]' on [background description]"
-Keep it simple and focus on what text should be visible."""
-    
+Respond in this format:
+"poster with text '[TITLE]' and '[DETAILS]' on [BACKGROUND DESCRIPTION]"
+
+Avoid extra words or artistic language. Prioritize layout structure and what text should be visible.
+
+Event description: "{user_input}"
+"""
+
     payload = {
         "model": OLLAMA_MODEL,
         "prompt": ollama_prompt
@@ -35,7 +41,7 @@ Keep it simple and focus on what text should be visible."""
     enhanced = enhanced.strip()
     
     # More explicit SD prompt with text emphasis
-    sd15_optimized = f"text poster, {enhanced}, clear readable text, typography, poster design, professional layout, sharp text, legible words"
+    sd15_optimized = f"text poster, {enhanced}, centered layout, clear readable text, sharp print-style typography, poster design, minimal design, professional layout, legible font, high contrast"
     
     return sd15_optimized
 
